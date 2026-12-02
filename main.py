@@ -42,6 +42,7 @@ from routes import agents as agent_routes
 from routes import models as model_routes
 from routes import setup as setup_routes
 from routes import jobs as job_routes
+from routes import nuke as nuke_routes
 
 app = FastAPI(title="OpenClave")
 
@@ -275,6 +276,7 @@ app.include_router(agent_routes.router)
 app.include_router(model_routes.router)
 app.include_router(setup_routes.router)
 app.include_router(job_routes.router)
+app.include_router(nuke_routes.router)
 
 
 for _agent_id in list(AGENTS):

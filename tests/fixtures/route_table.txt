@@ -10,11 +10,33 @@ GET /api/avatar-library/{avatar_id}.svg api_avatar_library_svg
 POST /api/agents/{agent_id}/avatar/library api_pick_library_avatar
 POST /api/avatar/fetch avatar_fetch
 POST /api/avatar/cartoon avatar_cartoon
+GET /api/catalog api_catalog
+GET /api/catalog/{template_id}/avatar api_catalog_avatar
+POST /api/catalog/{template_id}/install api_catalog_install
 GET /login login_form
 POST /login login_submit
+GET / dashboard
+GET /control/ control_panel
+GET /mobile/sw.js mobile_service_worker
+GET /mobile mobile_redirect
+GET /mobile/ mobile_dashboard
 GET /api/maintainer/inbox maintainer_inbox
 GET /api/maintainer/inbox/{item_id} maintainer_inbox_item
 POST /api/maintainer/inbox/{item_id} update_maintainer_inbox_item
+GET /api/attention api_attention
+POST /api/attention/digest-test api_attention_digest_test
+GET /api/cleanup api_cleanup
+POST /api/cleanup/check api_cleanup_check
+POST /api/cleanup/apply api_cleanup_apply
+POST /api/cleanup/dismiss api_cleanup_dismiss
+GET /api/proposals api_proposals
+POST /api/proposals/{item_id}/approve api_proposal_approve
+POST /api/proposals/{item_id}/decline api_proposal_decline
+POST /api/proposals/{item_id}/discuss api_proposal_discuss
+GET /api/weekly-review api_weekly_review
+POST /api/weekly-review/run api_weekly_review_run
+POST /api/audit/run api_audit_run
+POST /api/cleanup/unarchive api_cleanup_unarchive
 GET /api/reminders api_reminders
 DELETE /api/reminders/{agent_id}/{reminder_id} api_cancel_reminder
 GET /api/tasks api_tasks
@@ -22,13 +44,6 @@ POST /api/tasks/{agent_id} api_add_task
 POST /api/tasks/{agent_id}/{task_id} api_update_task
 DELETE /api/tasks/{agent_id}/{task_id} api_delete_task
 POST /api/tasks/{agent_id}/{task_id}/run api_run_task
-GET /api/catalog api_catalog
-GET /api/catalog/{template_id}/avatar api_catalog_avatar
-POST /api/catalog/{template_id}/install api_catalog_install
-GET /api/agents/{agent_id}/recaps api_agent_recaps
-GET /api/agents/{agent_id}/recaps/{conversation_id} api_agent_recap_chat
-POST /api/agents/{agent_id}/recaps/{conversation_id}/write api_agent_recap_write
-POST /api/agents/{agent_id}/recaps/{conversation_id}/restore api_agent_recap_restore
 GET /api/agents/{agent_id}/skills api_agent_skills
 GET /api/agents/{agent_id}/skills/{scope}/{name} api_skill_text
 POST /api/agents/{agent_id}/skills/{scope}/{name} api_skill_action
@@ -36,14 +51,22 @@ DELETE /api/agents/{agent_id}/skills/{scope}/{name} api_skill_delete
 POST /api/skills/shared/{name}/lesson api_skill_lesson
 POST /api/skills/shared/{name}/suggest api_skill_suggest
 POST /api/skills/import api_skill_import
+GET /api/tools api_tools
+GET /api/agents/{agent_id}/tools api_agent_tools
+POST /api/agents/{agent_id}/tools api_set_agent_tools
+GET /api/agents/{agent_id}/recaps api_agent_recaps
+GET /api/agents/{agent_id}/recaps/{conversation_id} api_agent_recap_chat
+POST /api/agents/{agent_id}/recaps/{conversation_id}/write api_agent_recap_write
+POST /api/agents/{agent_id}/recaps/{conversation_id}/restore api_agent_recap_restore
+POST /api/files/move move_workspace_file
+POST /api/conversations/move move_conversation
+POST /api/conversations/handover handover_conversation
+GET /api/replies api_recent_replies
 GET /api/push/key api_push_key
 POST /api/push/subscribe api_push_subscribe
 POST /api/push/unsubscribe api_push_unsubscribe
 GET /api/push/status api_push_status
 POST /api/push/test api_push_test
-POST /api/files/move move_workspace_file
-POST /api/conversations/move move_conversation
-POST /api/conversations/handover handover_conversation
 GET /api/room api_room
 POST /api/room api_room_post
 GET /api/channels api_channels
@@ -63,49 +86,14 @@ GET /api/agents/{agent_id}/claves api_agent_claves
 POST /api/agents/{agent_id}/claves api_set_agent_clave
 GET /api/agent-messages api_agent_messages
 GET /api/agents api_agents
-GET /api/usage api_usage
-GET /api/replies api_recent_replies
 POST /api/agents api_create_agent
 GET /api/agents/{agent_id}/profile api_agent_profile
 POST /api/agents/{agent_id}/vault-write api_agent_vault_write
 POST /api/agents/{agent_id}/name api_rename_agent
 POST /api/agents/{agent_id}/color api_agent_color
 PUT /api/agents/{agent_id}/identity/{kind} api_set_identity
-GET /api/tools api_tools
-GET /api/agents/{agent_id}/tools api_agent_tools
-POST /api/agents/{agent_id}/tools api_set_agent_tools
-GET /api/settings api_get_settings
-GET /api/access api_access
-GET /api/network api_network
-GET /api/phone api_phone
-POST /api/phone/setup api_phone_setup
-GET /api/update api_update
-POST /api/update/check api_update_check
-POST /api/update/apply api_update_apply
-POST /api/settings api_update_settings
-GET /api/attention api_attention
-POST /api/attention/digest-test api_attention_digest_test
-GET /api/claude-auth api_claude_auth
-POST /api/claude-auth/login api_claude_auth_login
-POST /api/claude-auth/code api_claude_auth_code
-POST /api/claude-auth/cancel api_claude_auth_cancel
-GET /api/cleanup api_cleanup
-POST /api/cleanup/check api_cleanup_check
-POST /api/cleanup/apply api_cleanup_apply
-POST /api/cleanup/dismiss api_cleanup_dismiss
-GET /api/proposals api_proposals
-POST /api/proposals/{item_id}/approve api_proposal_approve
-POST /api/proposals/{item_id}/decline api_proposal_decline
-POST /api/proposals/{item_id}/discuss api_proposal_discuss
-GET /api/weekly-review api_weekly_review
-POST /api/weekly-review/run api_weekly_review_run
-POST /api/audit/run api_audit_run
-POST /api/cleanup/unarchive api_cleanup_unarchive
-GET /api/setup api_setup
-POST /api/setup/key api_setup_key
-GET /api/version api_version
-GET /api/jobs api_jobs
-POST /api/jobs/{job_id}/run api_job_run
+POST /api/agents/order api_set_agent_order
+GET /api/usage api_usage
 GET /api/model-check api_model_check
 POST /api/model-check api_model_check_now
 GET /api/model-updates api_model_updates
@@ -117,12 +105,27 @@ GET /api/quota api_quota
 GET /api/model-response-times api_model_response_times
 GET /api/models api_models
 POST /api/agents/{agent_id}/model api_set_agent_model
-POST /api/agents/order api_set_agent_order
-GET / dashboard
-GET /control/ control_panel
-GET /mobile/sw.js mobile_service_worker
-GET /mobile mobile_redirect
-GET /mobile/ mobile_dashboard
+GET /api/settings api_get_settings
+GET /api/access api_access
+GET /api/network api_network
+GET /api/phone api_phone
+POST /api/phone/setup api_phone_setup
+GET /api/update api_update
+POST /api/update/check api_update_check
+POST /api/update/apply api_update_apply
+POST /api/settings api_update_settings
+GET /api/claude-auth api_claude_auth
+POST /api/claude-auth/login api_claude_auth_login
+POST /api/claude-auth/code api_claude_auth_code
+POST /api/claude-auth/cancel api_claude_auth_cancel
+GET /api/setup api_setup
+POST /api/setup/key api_setup_key
+GET /api/version api_version
+GET /api/jobs api_jobs
+POST /api/jobs/{job_id}/run api_job_run
+GET /api/nuke api_nuke_preview
+POST /api/nuke api_nuke_start
+GET /api/nuke/status api_nuke_status
 POST /fresh/chat chat
 GET /fresh/voice/languages voice_languages
 POST /fresh/voice/transcribe voice_transcribe
@@ -671,11 +674,33 @@ GET /api/avatar-library/x.svg -> api_avatar_library_svg
 POST /api/agents/x/avatar/library -> api_pick_library_avatar
 POST /api/avatar/fetch -> avatar_fetch
 POST /api/avatar/cartoon -> avatar_cartoon
+GET /api/catalog -> api_catalog
+GET /api/catalog/x/avatar -> api_catalog_avatar
+POST /api/catalog/x/install -> api_catalog_install
 GET /login -> login_form
 POST /login -> login_submit
+GET / -> dashboard
+GET /control/ -> control_panel
+GET /mobile/sw.js -> mobile_service_worker
+GET /mobile -> mobile_redirect
+GET /mobile/ -> mobile_dashboard
 GET /api/maintainer/inbox -> maintainer_inbox
 GET /api/maintainer/inbox/x -> maintainer_inbox_item
 POST /api/maintainer/inbox/x -> update_maintainer_inbox_item
+GET /api/attention -> api_attention
+POST /api/attention/digest-test -> api_attention_digest_test
+GET /api/cleanup -> api_cleanup
+POST /api/cleanup/check -> api_cleanup_check
+POST /api/cleanup/apply -> api_cleanup_apply
+POST /api/cleanup/dismiss -> api_cleanup_dismiss
+GET /api/proposals -> api_proposals
+POST /api/proposals/x/approve -> api_proposal_approve
+POST /api/proposals/x/decline -> api_proposal_decline
+POST /api/proposals/x/discuss -> api_proposal_discuss
+GET /api/weekly-review -> api_weekly_review
+POST /api/weekly-review/run -> api_weekly_review_run
+POST /api/audit/run -> api_audit_run
+POST /api/cleanup/unarchive -> api_cleanup_unarchive
 GET /api/reminders -> api_reminders
 DELETE /api/reminders/x/x -> api_cancel_reminder
 GET /api/tasks -> api_tasks
@@ -683,13 +708,6 @@ POST /api/tasks/x -> api_add_task
 POST /api/tasks/x/x -> api_update_task
 DELETE /api/tasks/x/x -> api_delete_task
 POST /api/tasks/x/x/run -> api_run_task
-GET /api/catalog -> api_catalog
-GET /api/catalog/x/avatar -> api_catalog_avatar
-POST /api/catalog/x/install -> api_catalog_install
-GET /api/agents/x/recaps -> api_agent_recaps
-GET /api/agents/x/recaps/x -> api_agent_recap_chat
-POST /api/agents/x/recaps/x/write -> api_agent_recap_write
-POST /api/agents/x/recaps/x/restore -> api_agent_recap_restore
 GET /api/agents/x/skills -> api_agent_skills
 GET /api/agents/x/skills/x/x -> api_skill_text
 POST /api/agents/x/skills/x/x -> api_skill_action
@@ -697,14 +715,22 @@ DELETE /api/agents/x/skills/x/x -> api_skill_delete
 POST /api/skills/shared/x/lesson -> api_skill_lesson
 POST /api/skills/shared/x/suggest -> api_skill_suggest
 POST /api/skills/import -> api_skill_import
+GET /api/tools -> api_tools
+GET /api/agents/x/tools -> api_agent_tools
+POST /api/agents/x/tools -> api_set_agent_tools
+GET /api/agents/x/recaps -> api_agent_recaps
+GET /api/agents/x/recaps/x -> api_agent_recap_chat
+POST /api/agents/x/recaps/x/write -> api_agent_recap_write
+POST /api/agents/x/recaps/x/restore -> api_agent_recap_restore
+POST /api/files/move -> move_workspace_file
+POST /api/conversations/move -> move_conversation
+POST /api/conversations/handover -> handover_conversation
+GET /api/replies -> api_recent_replies
 GET /api/push/key -> api_push_key
 POST /api/push/subscribe -> api_push_subscribe
 POST /api/push/unsubscribe -> api_push_unsubscribe
 GET /api/push/status -> api_push_status
 POST /api/push/test -> api_push_test
-POST /api/files/move -> move_workspace_file
-POST /api/conversations/move -> move_conversation
-POST /api/conversations/handover -> handover_conversation
 GET /api/room -> api_room
 POST /api/room -> api_room_post
 GET /api/channels -> api_channels
@@ -724,49 +750,14 @@ GET /api/agents/x/claves -> api_agent_claves
 POST /api/agents/x/claves -> api_set_agent_clave
 GET /api/agent-messages -> api_agent_messages
 GET /api/agents -> api_agents
-GET /api/usage -> api_usage
-GET /api/replies -> api_recent_replies
 POST /api/agents -> api_create_agent
 GET /api/agents/x/profile -> api_agent_profile
 POST /api/agents/x/vault-write -> api_agent_vault_write
 POST /api/agents/x/name -> api_rename_agent
 POST /api/agents/x/color -> api_agent_color
 PUT /api/agents/x/identity/x -> api_set_identity
-GET /api/tools -> api_tools
-GET /api/agents/x/tools -> api_agent_tools
-POST /api/agents/x/tools -> api_set_agent_tools
-GET /api/settings -> api_get_settings
-GET /api/access -> api_access
-GET /api/network -> api_network
-GET /api/phone -> api_phone
-POST /api/phone/setup -> api_phone_setup
-GET /api/update -> api_update
-POST /api/update/check -> api_update_check
-POST /api/update/apply -> api_update_apply
-POST /api/settings -> api_update_settings
-GET /api/attention -> api_attention
-POST /api/attention/digest-test -> api_attention_digest_test
-GET /api/claude-auth -> api_claude_auth
-POST /api/claude-auth/login -> api_claude_auth_login
-POST /api/claude-auth/code -> api_claude_auth_code
-POST /api/claude-auth/cancel -> api_claude_auth_cancel
-GET /api/cleanup -> api_cleanup
-POST /api/cleanup/check -> api_cleanup_check
-POST /api/cleanup/apply -> api_cleanup_apply
-POST /api/cleanup/dismiss -> api_cleanup_dismiss
-GET /api/proposals -> api_proposals
-POST /api/proposals/x/approve -> api_proposal_approve
-POST /api/proposals/x/decline -> api_proposal_decline
-POST /api/proposals/x/discuss -> api_proposal_discuss
-GET /api/weekly-review -> api_weekly_review
-POST /api/weekly-review/run -> api_weekly_review_run
-POST /api/audit/run -> api_audit_run
-POST /api/cleanup/unarchive -> api_cleanup_unarchive
-GET /api/setup -> api_setup
-POST /api/setup/key -> api_setup_key
-GET /api/version -> api_version
-GET /api/jobs -> api_jobs
-POST /api/jobs/x/run -> api_job_run
+POST /api/agents/order -> api_set_agent_order
+GET /api/usage -> api_usage
 GET /api/model-check -> api_model_check
 POST /api/model-check -> api_model_check_now
 GET /api/model-updates -> api_model_updates
@@ -778,12 +769,27 @@ GET /api/quota -> api_quota
 GET /api/model-response-times -> api_model_response_times
 GET /api/models -> api_models
 POST /api/agents/x/model -> api_set_agent_model
-POST /api/agents/order -> api_set_agent_order
-GET / -> dashboard
-GET /control/ -> control_panel
-GET /mobile/sw.js -> mobile_service_worker
-GET /mobile -> mobile_redirect
-GET /mobile/ -> mobile_dashboard
+GET /api/settings -> api_get_settings
+GET /api/access -> api_access
+GET /api/network -> api_network
+GET /api/phone -> api_phone
+POST /api/phone/setup -> api_phone_setup
+GET /api/update -> api_update
+POST /api/update/check -> api_update_check
+POST /api/update/apply -> api_update_apply
+POST /api/settings -> api_update_settings
+GET /api/claude-auth -> api_claude_auth
+POST /api/claude-auth/login -> api_claude_auth_login
+POST /api/claude-auth/code -> api_claude_auth_code
+POST /api/claude-auth/cancel -> api_claude_auth_cancel
+GET /api/setup -> api_setup
+POST /api/setup/key -> api_setup_key
+GET /api/version -> api_version
+GET /api/jobs -> api_jobs
+POST /api/jobs/x/run -> api_job_run
+GET /api/nuke -> api_nuke_preview
+POST /api/nuke -> api_nuke_start
+GET /api/nuke/status -> api_nuke_status
 POST /fresh/chat -> chat
 GET /fresh/voice/languages -> voice_languages
 POST /fresh/voice/transcribe -> voice_transcribe

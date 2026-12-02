@@ -194,6 +194,50 @@
   .clave-chip{ background:none; border:1px solid var(--panel-border); border-radius:999px; color: var(--text-muted); font:inherit; font-size:12.5px; padding:4px 12px; cursor:pointer; }
   .clave-chip:hover{ color: var(--text); }
   .clave-chip[aria-pressed="true"]{ border-color:#7FD1AE; color: var(--text); background: rgba(127,209,174,.12); }
+  /* NUKE (static/nuke.js): a red button under a clear hinged cover.
+     Click the cover to flip it up, then press. It closes again by itself. */
+  body[data-agents="none"] .nuke-box{ display:none; }
+  .nuke-wrap{ position:relative; width:92px; height:40px; perspective:220px; margin:10px 4px 2px; }
+  .nuke-base{ position:absolute; inset:-3px; border-radius:9px;
+    background: repeating-linear-gradient(-45deg, #e6b422 0 6px, #1b1b1b 6px 12px); }
+  .nuke-btn{ position:absolute; inset:3px; border-radius:6px; border:1px solid #5c0f0f; cursor:pointer;
+    background: radial-gradient(circle at 50% 30%, #ff5a4a, #c4161c 60%, #7d0c10);
+    color:#fff; font:600 14px 'Space Grotesk',sans-serif; letter-spacing:.14em; text-shadow:0 1px 1px rgba(0,0,0,.6);
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.5); }
+  .nuke-btn:active{ box-shadow: inset 0 2px 3px rgba(0,0,0,.5); transform: translateY(1px); }
+  .nuke-btn:disabled{ cursor:default; }
+  .nuke-lid{ position:absolute; inset:-6px; border-radius:10px; cursor:pointer; padding:0;
+    border:1px solid rgba(220,235,255,.55);
+    background: linear-gradient(160deg, rgba(235,245,255,.40) 0 18%, rgba(200,220,240,.08) 19% 55%, rgba(235,245,255,.26) 56%);
+    backdrop-filter: blur(1.6px) saturate(.55) brightness(.8); -webkit-backdrop-filter: blur(1.6px) saturate(.55) brightness(.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 4px rgba(255,255,255,.12), 0 4px 10px rgba(0,0,0,.45);
+    transform-origin: 50% 0; transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .45s; }
+  .nuke-lid::before{ content:""; position:absolute; left:14px; right:14px; top:-3px; height:5px; border-radius:3px;
+    background: linear-gradient(#bfc6cc, #6d757c); }   /* the hinge */
+  .nuke-lid::after{ content:"LIFT"; position:absolute; bottom:2px; right:6px; font-size:8px; letter-spacing:.12em; color:rgba(255,255,255,.55); }
+  .nuke-lid:hover{ background: linear-gradient(160deg, rgba(235,245,255,.42), rgba(200,220,240,.16) 45%, rgba(235,245,255,.28)); }
+  .nuke-wrap.open .nuke-lid{ transform: rotateX(-105deg); opacity:.7; pointer-events:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .nuke-wrap.open .nuke-btn{ animation: nuke-armed 1s ease-in-out infinite alternate; }
+  @keyframes nuke-armed{ from{ box-shadow: inset 0 -3px 0 rgba(0,0,0,.35), 0 0 4px rgba(255,60,40,.4); } to{ box-shadow: inset 0 -3px 0 rgba(0,0,0,.35), 0 0 16px 3px rgba(255,60,40,.75); } }
+  dialog.nuke-dialog{ color-scheme:dark; width:min(520px, 92vw); background: var(--panel); color: var(--text); border:1px solid #C4573D; border-radius:14px; padding:22px 24px; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  dialog.nuke-dialog::backdrop{ background: rgba(40,0,0,.55); }
+  .nuke-dialog h2{ margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:20px; color:#ff6a5a; }
+  .nuke-dialog p{ margin:6px 0; font-size:13.5px; color: var(--text-muted); line-height:1.45; }
+  .nuke-dialog .nk-sec{ margin:14px 0 0; display:flex; flex-direction:column; gap:8px; font-size:14px; }
+  .nuke-dialog label{ display:flex; gap:9px; align-items:flex-start; cursor:pointer; }
+  .nuke-dialog label small{ display:block; color: var(--text-muted); font-size:12px; }
+  .nuke-dialog label.off{ opacity:.45; cursor:default; }
+  .nuke-dialog select, .nuke-dialog input[type=text]{ background: var(--bg); color: var(--text); border:1px solid var(--panel-border); border-radius:6px; padding:6px 8px; font:inherit; }
+  .nuke-dialog .nk-count{ background: rgba(196,87,61,.12); border:1px solid rgba(196,87,61,.4); border-radius:8px; padding:8px 10px; font-size:13px; }
+  .nuke-dialog .nk-warn{ color:#E8877A; font-size:13px; }
+  .nuke-dialog .nk-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:18px; align-items:center; }
+  .nuke-dialog .nk-actions input{ width:110px; text-align:center; letter-spacing:.1em; }
+  .nuke-dialog button{ background: var(--bg); color: var(--text); border:1px solid var(--panel-border); border-radius:8px; padding:7px 16px; font:inherit; cursor:pointer; }
+  .nuke-dialog button.nk-go{ background:#c4161c; border-color:#7d0c10; font-weight:600; letter-spacing:.08em; }
+  .nuke-dialog button.nk-go:disabled{ opacity:.35; cursor:default; }
+  .nuke-dialog .nk-bar{ height:8px; background: var(--bg); border-radius:4px; overflow:hidden; margin-top:10px; }
+  .nuke-dialog .nk-bar > div{ height:100%; background:#c4161c; width:0; transition: width .4s; }
+  .nuke-dialog code{ font-size:12px; word-break:break-all; }
   body.chat-mode{ padding-bottom: 16px; }
   body.chat-mode header{ margin-bottom: 16px; }
   .chatview{ display:flex; border:1px solid var(--panel-border); border-radius:12px; overflow:hidden; background: var(--panel); height: calc(100vh - var(--chat-top, 200px) - 16px); min-height: 460px; }
@@ -352,6 +396,14 @@
       <div class="view-switch" role="group" aria-label="Overview">
         <button type="button" data-view="tiles" aria-pressed="true">Boxes</button>
         <button type="button" data-view="chat" aria-pressed="false">Group chat</button>
+      </div>
+    </fieldset>
+    <fieldset class="hbox nuke-box">
+      <legend>Start fresh</legend>
+      <div class="nuke-wrap" id="nuke-wrap">
+        <div class="nuke-base"></div>
+        <button type="button" class="nuke-btn" id="nuke-btn" tabindex="-1" disabled title="Wipe chats (and optionally agents), keeping a compressed history">NUKE</button>
+        <button type="button" class="nuke-lid" id="nuke-lid" aria-label="Lift the cover over the NUKE button" title="Lift the cover"></button>
       </div>
     </fieldset>
     <fieldset class="hbox clave-row">
@@ -1074,5 +1126,6 @@ checkDeployState();
 // Reply notifications are mounted by the trusted script below.
 </script>
 <script src="/static/reply_notifications.js"></script>
+<script src="/static/nuke.js"></script>
 </body>
 </html>
