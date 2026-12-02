@@ -9,9 +9,11 @@ from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
 from config import CONFIG
 import agent_factory
+import agent_voice
 import avatar_maker
 import catalog
 import svg_avatar
+import voice_library
 import agents as agents_module
 from agents import AGENTS
 from schemas import AvatarFetchRequest
@@ -125,16 +127,73 @@ def api_avatar_library_svg(avatar_id: str):
     return Response(svg, media_type="image/svg+xml", headers={**_SVG_HEADERS, "Cache-Control": "public, max-age=3600"})
 
 
+@router.get("/api/avatar-library/{avatar_id}.png")
+def api_avatar_library_png(avatar_id: str):
+    """The owner's own PNG pictures (OPENCLAVE_HOME/library/avatars)."""
+    try:
+        f = catalog.library_avatar_file(avatar_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    if f.suffix != ".png":
+        raise HTTPException(status_code=404, detail="Not a PNG picture")
+    return Response(f.read_bytes(), media_type="image/png", headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache"})
+
+
 @router.post("/api/agents/{agent_id}/avatar/library")
 def api_pick_library_avatar(agent_id: str, req: dict):
     """{avatar: id} -> that library picture becomes the agent's avatar."""
     if agent_id not in AGENTS:
         raise HTTPException(status_code=404, detail="Agent not found")
     try:
-        agent_factory.save_svg_avatar(agent_id, catalog.library_avatar(str(req.get("avatar") or "")))
-    except ValueError as exc:
+        f = catalog.library_avatar_file(str(req.get("avatar") or ""))
+        if f.suffix == ".svg":
+            agent_factory.save_svg_avatar(agent_id, f.read_text(encoding="utf-8"))
+        else:
+            png = avatar_maker.to_png(avatar_maker.decode(f.read_bytes()))  # re-encoded: only a real picture passes
+            AVATAR_DIR.mkdir(exist_ok=True)
+            (AVATAR_DIR / f"{agent_id}.png").write_bytes(png)
+            (AVATAR_DIR / f"{agent_id}.svg").unlink(missing_ok=True)
+            (AVATAR_DIR / f"{agent_id}.base.png").unlink(missing_ok=True)
+    except (ValueError, avatar_maker.AvatarError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"ok": True}
+
+
+# Voice library (voice_library.py): ready voices to pick in the Control Panel.
+@router.get("/api/voice-library")
+def api_voice_library():
+    return {"voices": voice_library.listing(), "available": voice_library.available()}
+
+
+@router.get("/api/voice-library/{voice}/sample")
+def api_voice_library_sample(voice: str):
+    try:
+        url = voice_library.sample(voice)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except agent_voice.VoiceError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    if not url:
+        raise HTTPException(status_code=404, detail="This voice has no sample")
+    return {"url": url}
+
+
+@router.get("/api/agents/{agent_id}/voice")
+def api_agent_voice(agent_id: str):
+    if agent_id not in AGENTS:
+        raise HTTPException(status_code=404, detail="Agent not found")
+    return {"voice": agent_voice.get(agent_id)}
+
+
+@router.post("/api/agents/{agent_id}/voice/library")
+def api_pick_library_voice(agent_id: str, req: dict):
+    """{voice: id} -> that library voice; {voice: ""} -> back to the default voice."""
+    if agent_id not in AGENTS:
+        raise HTTPException(status_code=404, detail="Agent not found")
+    try:
+        return {"voice": voice_library.apply(agent_id, str(req.get("voice") or ""))}
+    except KeyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc).strip("'\""))
 
 
 # Avatar maker (Control Panel → Edit → Make avatar…, static/avatar_maker.js):

@@ -722,9 +722,10 @@ TOOLS.append({
     "function": {
         "name": "find_voice",
         "description": (
-            "Search Fish Audio's voice library for a voice for you to speak with in voice mode. Returns "
-            "a few voices with id, description and a sample link. Give the user 2-3 that fit, each with its "
-            "sample link so they can listen, and let them pick; then set_voice."
+            "Find a voice for you to speak with in voice mode: OpenClave's voice library first, then a Fish Audio "
+            "search. Returns voices with id, description and (for search results) a sample link. Give the user 2-3 "
+            "that fit, with sample links or a pointer to Control Panel → Edit → Voice to listen, and let them pick; "
+            "then set_voice."
         ),
         "parameters": {
             "type": "object",

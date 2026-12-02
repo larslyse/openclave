@@ -66,6 +66,31 @@ The **avatar library** (`catalog/avatars/*.svg`) holds pictures any agent can
 pick in Control Panel → Edit → Pick from library. Same rules as `avatar.svg`;
 put the label in a `<title>`.
 
+The **voice library** (`catalog/voices/<id>.json`) holds voices any agent can
+use in voice mode: Control Panel → Edit → Voice, and agents suggest them first
+when they look for a voice (`find_voice`). One file per voice:
+
+```json
+{
+  "name": "Warm and gentle",
+  "provider": "fish_audio",
+  "voice_id": "965192532630413fa51d8221c2df1c6e",
+  "language": "en",
+  "gender": "female",
+  "description": "Gentle and encouraging, calm pace.",
+  "added_by": "your GitHub name"
+}
+```
+
+Contributing a voice: pick a **public** voice from Fish Audio's library (the
+`voice_id` is the 32 characters in its address), listen to it, and describe it
+in a few plain words. No clones of real people or of characters from films,
+games or shows. The file name is the id: lower case with dashes.
+
+Your own pictures and voices go in `OPENCLAVE_HOME/library/avatars/` (`.svg`
+or `.png`) and `OPENCLAVE_HOME/library/voices/` (same JSON). They show first,
+marked "yours", and never leave your computer.
+
 ```json
 "catalog": {
   "version": 1,

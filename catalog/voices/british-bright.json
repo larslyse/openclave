@@ -1,0 +1,9 @@
+{
+  "name": "British bright",
+  "provider": "fish_audio",
+  "voice_id": "a4c68282850b4568bc92749fa2c16815",
+  "language": "en",
+  "gender": "female",
+  "description": "Bright, friendly British accent.",
+  "added_by": "openclave"
+}

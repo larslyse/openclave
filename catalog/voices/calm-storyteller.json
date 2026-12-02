@@ -1,0 +1,9 @@
+{
+  "name": "Calm storyteller",
+  "provider": "fish_audio",
+  "voice_id": "e686ae649ee44f219a108aacba206c1a",
+  "language": "en",
+  "gender": "male",
+  "description": "Deep, authoritative and calm, with a measured pace.",
+  "added_by": "openclave"
+}

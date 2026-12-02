@@ -110,13 +110,19 @@ def _run_tool(agent_id: str, name: str, tool_input: dict) -> str:
     request_phase.set_phase(agent_id, tool_phase(name, tool_input))
     if name == "find_voice":
         import agent_voice
+        import voice_library
+        language = tool_input.get("language") or "en"
+        lib = voice_library.for_tool(language)
+        lib_text = ("Voice library (ready picks; the user can play them in Control Panel → Edit → Voice):\n" + "\n".join(
+            f"- {v['name']} (id {v['voice_id']}): {v['gender']}, {v['description']}" + (" [the user's own]" if v["own"] else "")
+            for v in lib) + "\n\nFish Audio search:\n") if lib else ""
         try:
-            found = agent_voice.search(tool_input.get("query", ""), tool_input.get("language") or "en")
+            found = agent_voice.search(tool_input.get("query", ""), language)
         except agent_voice.VoiceError as exc:
-            return f"refused: {exc}"
+            return lib_text + f"refused: {exc}" if lib_text else f"refused: {exc}"
         if not found:
-            return "no voices found; try other words (e.g. 'deep male', 'warm female', 'british')"
-        return "\n".join(f"- {v['name']} (id {v['id']}): {v['description']} Tags: {', '.join(v['tags'])}. "
+            return lib_text + "no voices found; try other words (e.g. 'deep male', 'warm female', 'british')"
+        return lib_text + "\n".join(f"- {v['name']} (id {v['id']}): {v['description']} Tags: {', '.join(v['tags'])}. "
                          f"Sample: {v['sample'] or 'none'}" for v in found)
     if name == "set_voice":
         import agent_voice

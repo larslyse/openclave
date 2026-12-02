@@ -226,22 +226,50 @@ def _renamed(text: str, template_name: str, name: str) -> str:
     return re.sub(rf"\b{re.escape(template_name)}\b", name, text) if name != template_name else text
 
 
-# ── Avatar library: pictures any agent can pick (catalog/avatars/*.svg) ──
+# ── Avatar library: pictures any agent can pick ──
+# catalog/avatars/*.svg is shared (contributions welcome); the owner's own
+# pictures in OPENCLAVE_HOME/library/avatars (*.svg, *.png) come first, with
+# ids "my-<name>", and never go in the repo.
 AVATARS = Path(__file__).parent / "catalog" / "avatars"
+OWN_PREFIX = "my-"
+_AVATAR_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+
+
+def own_avatars_dir() -> Path:
+    return CONFIG.home / "library" / "avatars"
+
+
+def _avatar_label(f: Path) -> str:
+    if f.suffix == ".svg":
+        head = f.read_text(encoding="utf-8", errors="replace")[:600]
+        m = re.search(r"<title>([^<]+)</title>", head) or re.search(r'aria-label="([^"]+)"', head)
+        if m:
+            return m.group(1).strip()
+    return f.stem.replace("-", " ").replace("_", " ").capitalize()
+
+
+def _avatar_files() -> list[tuple[str, Path, bool]]:
+    own_dir = own_avatars_dir()
+    own = sorted(f for f in own_dir.iterdir() if f.suffix in (".svg", ".png")) if own_dir.is_dir() else []
+    out = [(OWN_PREFIX + f.stem, f, True) for f in own if _AVATAR_ID_RE.fullmatch(f.stem)]
+    return out + [(f.stem, f, False) for f in sorted(AVATARS.glob("*.svg"))]
 
 
 def avatar_library() -> list[dict]:
-    """[{id, label}]; the label is the SVG's <title> or aria-label, else the file name."""
-    out = []
-    for f in sorted(AVATARS.glob("*.svg")):
-        head = f.read_text(encoding="utf-8")[:600]
-        m = re.search(r"<title>([^<]+)</title>", head) or re.search(r'aria-label="([^"]+)"', head)
-        out.append({"id": f.stem, "label": m.group(1).strip() if m else f.stem.replace("-", " ").capitalize()})
-    return out
+    """[{id, label, format, own}]; the label is the SVG's <title> or aria-label, else the file name."""
+    return [{"id": i, "label": _avatar_label(f), "format": f.suffix[1:], "own": own} for i, f, own in _avatar_files()]
+
+
+def library_avatar_file(avatar_id: str) -> Path:
+    for i, f, _ in _avatar_files():
+        if i == avatar_id:
+            return f
+    raise ValueError(f"No picture called {avatar_id!r} in the avatar library.")
 
 
 def library_avatar(avatar_id: str) -> str:
-    """The SVG text of one library picture."""
-    if avatar_id not in {a["id"] for a in avatar_library()}:
-        raise ValueError(f"No picture called {avatar_id!r} in the avatar library.")
-    return (AVATARS / f"{avatar_id}.svg").read_text(encoding="utf-8")
+    """The SVG text of one library picture (ValueError for a PNG one)."""
+    f = library_avatar_file(avatar_id)
+    if f.suffix != ".svg":
+        raise ValueError(f"{avatar_id!r} is a PNG picture.")
+    return f.read_text(encoding="utf-8")

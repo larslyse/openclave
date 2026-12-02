@@ -201,6 +201,9 @@ async function toggleEdit(row,id){
         <img class="av" style="width:56px;height:56px" src="/api/agents/${esc(id)}/avatar?v=${Date.now()}" alt="">
         <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start"><button class="link" type="button" data-act="library">Pick from library…</button><button class="link" type="button" data-act="make-avatar">Make avatar…</button><button class="link" type="button" data-act="upload">Upload image as is…</button></div><input type="file" accept="image/*" hidden><span class="muted" data-msg="avatar"></span></div>
         <div class="avatar-library" hidden style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
+      <div class="edit-block"><b>Voice</b><div style="margin-top:8px"><span data-voice-now class="muted">…</span>
+        <div><button class="link" type="button" data-act="voices">Pick a voice…</button> <span class="muted" data-msg="voice"></span></div></div>
+        <div class="voice-library" hidden></div></div>
       <div class="edit-block"><b>Name</b>
         <label>Name<input data-field="name" maxlength="24" value="${esc(p.name)}"></label>
         <label>Tagline<input data-field="tagline" maxlength="60" value="${esc(p.tagline)}"></label>
@@ -250,7 +253,7 @@ async function toggleEdit(row,id){
     if(!lib.hidden){lib.hidden=true;lib.style.display='none';return}
     lib.hidden=false;lib.style.display='flex';lib.innerHTML='<span class="muted">Loading…</span>';
     try{const {avatars}=await (await fetch('/api/avatar-library')).json();
-      lib.innerHTML=avatars.map(a=>`<button type="button" data-avatar="${esc(a.id)}" title="${esc(a.label)}" aria-label="${esc(a.label)}" style="padding:0;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer"><img class="av" style="width:48px;height:48px;background:${esc(p.color)}" src="/api/avatar-library/${encodeURIComponent(a.id)}.svg" alt=""></button>`).join('');
+      lib.innerHTML=avatars.map(a=>`<button type="button" data-avatar="${esc(a.id)}" title="${esc(a.label)}${a.own?' (yours)':''}" aria-label="${esc(a.label)}" style="padding:0;border:2px solid ${a.own?'#7FD1AE55':'transparent'};border-radius:50%;background:none;cursor:pointer"><img class="av" style="width:48px;height:48px;background:${esc(p.color)}" src="/api/avatar-library/${encodeURIComponent(a.id)}.${a.format||'svg'}" alt=""></button>`).join('');
       lib.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=async()=>{
         msg('avatar').textContent='Saving…';
         try{await postJson(`/api/agents/${id}/avatar/library`,{avatar:b.dataset.avatar});
@@ -259,6 +262,31 @@ async function toggleEdit(row,id){
     }catch(error){lib.textContent=error.message}
   };
   lib.style.display='none';
+  // Voice library (voice_library.py): the owner's voices first, then the shared catalog.
+  const voiceNow=tr.querySelector('[data-voice-now]'),vlib=tr.querySelector('.voice-library');
+  const showVoice=v=>{voiceNow.textContent=v&&v.voice_id?`Speaks as: ${v.name||v.voice_id}`:'Default voice'};
+  fetch(`/api/agents/${id}/voice`).then(r=>r.json()).then(d=>showVoice(d.voice)).catch(()=>{voiceNow.textContent=''});
+  let player=null;
+  tr.querySelector('[data-act=voices]').onclick=async()=>{
+    if(!vlib.hidden){vlib.hidden=true;player?.pause();return}
+    vlib.hidden=false;vlib.innerHTML='<span class="muted">Loading…</span>';
+    try{const {voices,available}=await (await fetch('/api/voice-library')).json();
+      const row=v=>`<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid #2b3137;font-size:13px">
+        ${available?`<button class="link" type="button" data-play="${esc(v.id)}" title="Play a sample">▶</button>`:''}
+        <span style="flex:1"><b>${esc(v.name)}</b>${v.own?' <span class="muted">(yours)</span>':''} <span class="muted">· ${esc(v.language)}${v.gender?' · '+esc(v.gender):''}</span><br><span class="muted">${esc(v.description)}</span></span>
+        <button class="link" type="button" data-use="${esc(v.id)}">Use</button></div>`;
+      vlib.innerHTML=`<div style="margin-top:8px">${available?'':'<div class="muted" style="font-size:12px">Voices need a Fish Audio key (FISH_AUDIO_API_KEY in .env) to play and speak.</div>'}
+        ${voices.map(row).join('')}<div style="padding-top:6px"><button class="link" type="button" data-use="">Use the default voice</button></div></div>`;
+      vlib.querySelectorAll('[data-play]').forEach(b=>b.onclick=async()=>{
+        player?.pause();msg('voice').textContent='Loading sample…';
+        try{const r=await fetch(`/api/voice-library/${encodeURIComponent(b.dataset.play)}/sample`);const d=await r.json();if(!r.ok)throw Error(d.detail||'No sample');
+          player=new Audio(d.url);await player.play();msg('voice').textContent=''}catch(error){msg('voice').textContent=error.message}});
+      vlib.querySelectorAll('[data-use]').forEach(b=>b.onclick=async()=>{
+        msg('voice').textContent='Saving…';
+        try{const d=await postJson(`/api/agents/${id}/voice/library`,{voice:b.dataset.use});showVoice(d.voice);msg('voice').textContent='Saved';vlib.hidden=true;player?.pause()}
+        catch(error){msg('voice').textContent=error.message}});
+    }catch(error){vlib.textContent=error.message}
+  };
   const file=tr.querySelector('input[type=file]');
   tr.querySelector('[data-act=upload]').onclick=()=>file.click();
   file.onchange=async()=>{

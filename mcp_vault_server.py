@@ -264,8 +264,8 @@ def restore_page(kind: Literal["phone", "desktop"] = "phone", version: int | Non
 
 @_tool(annotations=_READ_ONLY)
 def find_voice(query: str, language: str = "en") -> str:
-    """Search Fish Audio's voice library for a voice for you to speak with in
-    voice mode. Returns a few voices with id, description and a sample link.
+    """Find a voice for you to speak with in voice mode: OpenClave's voice
+    library first, then a Fish Audio search. Returns voices with id and description.
     Give the user 2-3 that fit, each with its sample link so they can listen, and
     let them pick; then set_voice. query e.g. 'calm deep male', 'warm british female'.
     """

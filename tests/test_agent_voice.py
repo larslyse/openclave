@@ -51,7 +51,8 @@ class AgentVoiceTests(unittest.TestCase):
         self.assertEqual(get.call_args.kwargs["params"]["language"], "en")
         self.assertIn(f"calm storyteller male (id {VOICE_ID})", out)
         self.assertIn("Sample: https://platform.r2.fish.audio/task/x.mp3", out)
-        self.assertEqual(out.count("\n"), 0, "only real TTS voices")
+        self.assertIn("Voice library", out, "library voices come first")
+        self.assertEqual(out.split("Fish Audio search:\n", 1)[1].count("\n"), 0, "only real TTS voices")
 
     def test_set_voice_saves_it_and_voice_mode_uses_it(self):
         self.assertIsNone(agent_voice.get("greg"))

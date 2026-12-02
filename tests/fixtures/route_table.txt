@@ -7,7 +7,12 @@ GET /api/agents/{agent_id}/avatar agent_avatar
 POST /api/agents/{agent_id}/avatar set_agent_avatar
 GET /api/avatar-library api_avatar_library
 GET /api/avatar-library/{avatar_id}.svg api_avatar_library_svg
+GET /api/avatar-library/{avatar_id}.png api_avatar_library_png
 POST /api/agents/{agent_id}/avatar/library api_pick_library_avatar
+GET /api/voice-library api_voice_library
+GET /api/voice-library/{voice}/sample api_voice_library_sample
+GET /api/agents/{agent_id}/voice api_agent_voice
+POST /api/agents/{agent_id}/voice/library api_pick_library_voice
 POST /api/avatar/fetch avatar_fetch
 POST /api/avatar/cartoon avatar_cartoon
 GET /api/catalog api_catalog
@@ -671,7 +676,12 @@ GET /api/agents/x/avatar -> agent_avatar
 POST /api/agents/x/avatar -> set_agent_avatar
 GET /api/avatar-library -> api_avatar_library
 GET /api/avatar-library/x.svg -> api_avatar_library_svg
+GET /api/avatar-library/x.png -> api_avatar_library_png
 POST /api/agents/x/avatar/library -> api_pick_library_avatar
+GET /api/voice-library -> api_voice_library
+GET /api/voice-library/x/sample -> api_voice_library_sample
+GET /api/agents/x/voice -> api_agent_voice
+POST /api/agents/x/voice/library -> api_pick_library_voice
 POST /api/avatar/fetch -> avatar_fetch
 POST /api/avatar/cartoon -> avatar_cartoon
 GET /api/catalog -> api_catalog

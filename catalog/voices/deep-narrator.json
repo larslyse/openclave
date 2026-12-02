@@ -1,0 +1,9 @@
+{
+  "name": "Deep narrator",
+  "provider": "fish_audio",
+  "voice_id": "319010b746ea48fe8137531bb52caa49",
+  "language": "en",
+  "gender": "male",
+  "description": "Deep and calm, reflective; good for thoughtful replies.",
+  "added_by": "openclave"
+}
